@@ -53,6 +53,9 @@ li.row em{font-style:normal;color:var(--mute);font-size:14px;display:block}
 .key{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:14px;margin-top:12px}
 .key i{display:inline-block;width:26px;height:0;border-top:3px solid var(--red);vertical-align:middle;margin-right:6px}
 .key i.l{border-top-style:dotted}.key i.f{border-top:2px dashed #7d9ba0}
+.key i.rk{border-top-color:#f2c14e}.key i.rz{border-top-color:#ff7a59}.key i.rs{border-top-color:#8ecae6}.key i.n{border-top-color:#f4f1e8}
+.key b{color:var(--ink);font-weight:600;margin-right:2px}
+.key small{display:block;width:100%;font-size:13px}
 .back{border:0;background:none;color:var(--mute);padding:0;min-height:32px;text-decoration:underline}
 /* режим «на экран» */
 body.show header,body.show .ep,body.show #chips,body.show aside,body.show .key{display:none}
@@ -87,7 +90,8 @@ body.show #exit{display:block;background:#0b3d47cc}
       <input type="range" id="ep" min="1" max="24" value="5" aria-label="Номер серии">
     </div>
     <p id="eptitle"></p>
-    <div class="key"><span><i></i>миф записан в древности</span><span><i class="l"></i>записан поздно (наша эра)</span><span><i class="f"></i>впереди в сериале</span></div>
+    <div class="key"><span><b>Почему похоже:</b></span><span><i class="rz"></i>заимствование</span><span><i class="rk"></i>родство</span><span><i class="rs"></i>сходство</span><small>Заимствование — один народ взял рассказ у другого, это видно по текстам. Родство — общий язык-предок или общая среда соседей. Сходство — народы не встречались, а мысль одна.</small></div>
+    <div class="key"><span><i class="n"></i>миф записан в древности</span><span><i class="l n"></i>записан поздно (наша эра)</span><span><i class="f"></i>впереди в сериале</span></div>
     <div id="chips" role="group" aria-label="Нити совпадений"></div>
   </section>
   <aside id="card" aria-live="polite"></aside>
@@ -106,6 +110,13 @@ const EP=[{"n":1,"t":"Табличка, которая потрясла Лонд
 const SHORT={'Вавилон и Ассирия':'Вавилон','Хетты и хурриты':'Хетты','Ханаан (Угарит, Финикия)':'Ханаан','Израиль (Библия)':'Библия'};
 const NE=new Set(['Шумер','Вавилон и Ассирия','Египет','Хетты и хурриты','Ханаан (Угарит, Финикия)','Израиль (Библия)','Персия']);
 const SIDE={'Шумер':'r','Вавилон и Ассирия':'r','Египет':'l','Хетты и хурриты':'u','Ханаан (Угарит, Финикия)':'r','Израиль (Библия)':'l','Персия':'r','Греция':'l','Индия':'r','Этруски':'l','Китай':'r','Скандинавы':'l','Финны':'r','Майя':'r','Ацтеки':'l','Йоруба':'l','Маори':'l'};
+// Почему похоже: z — заимствование, k — родство (общий корень или общая среда), s — сходство (не встречались)
+const NEAR=new Set(['Шумер','Вавилон и Ассирия','Египет','Хетты и хурриты','Ханаан (Угарит, Финикия)','Израиль (Библия)','Греция']);
+const IE=new Set(['Индия','Персия','Греция','Скандинавы','Хетты и хурриты']);
+const ZP={F:[['Шумер','Вавилон и Ассирия'],['Вавилон и Ассирия','Израиль (Библия)'],['Шумер','Израиль (Библия)']],G:[['Хетты и хурриты','Греция'],['Вавилон и Ассирия','Хетты и хурриты']],C:[['Шумер','Вавилон и Ассирия']],W:[['Шумер','Вавилон и Ассирия']]};
+const IEK=new Set(['B','D','G','A']);
+const REL=(k,a,b)=>{if((ZP[k]||[]).some(([x,y])=>(x===a&&y===b)||(x===b&&y===a)))return'z';if(NEAR.has(a)&&NEAR.has(b))return'k';if(IEK.has(k)&&IE.has(a)&&IE.has(b))return'k';return's'};
+const RC={z:'#ff7a59',k:'#f2c14e',s:'#8ecae6'},RN={z:'заимствование',k:'родство',s:'сходство'};
 const ROM={I:1,V:5,X:10,L:50,C:100};
 const rom=s=>{let t=0;for(let i=0;i<s.length;i++){const a=ROM[s[i]],b=ROM[s[i+1]]||0;t+=a<b?-a:a}return t};
 const yr=d=>{const sg=/до н\.э\./.test(d)?-1:1;let m=d.match(/(\d{3,4})/);if(m)return sg*+m[1];m=d.match(/\b([IVXL]+)\b/);return m?sg*(rom(m[1])*100-50):0};
@@ -140,7 +151,7 @@ function draw(){
     }
     for(let j=1;j<pts.length;j++){
       const late=!pts[j].o;
-      h+=`<path class="th" data-k="${t.k}" d="${arc(G.P[pts[j-1].c],G.P[pts[j].c],t.bend)}" fill="none" stroke="${hot?'#e5484d':'#f4f1e8'}" stroke-width="${(hot?3.4:1.4)*sw}" stroke-linecap="round" ${late?`stroke-dasharray="${.5*sw} ${5*sw}"`:''} opacity="${hot?1:on?.42:.12}"/>`;
+      h+=`<path class="th" data-k="${t.k}" d="${arc(G.P[pts[j-1].c],G.P[pts[j].c],t.bend)}" fill="none" stroke="${RC[REL(t.k,pts[j-1].c,pts[j].c)]}" stroke-width="${(hot?3.6:1.6)*sw}" stroke-linecap="round" ${late?`stroke-dasharray="${.5*sw} ${5*sw}"`:''} opacity="${hot?1:on?.55:.12}"><title>${esc(nm(pts[j-1].c))} — ${esc(nm(pts[j].c))}: ${RN[REL(t.k,pts[j-1].c,pts[j].c)]}</title></path>`;
     }
     if(hot||!S.sel)t.i.forEach(x=>used.add(x.c));
   }
