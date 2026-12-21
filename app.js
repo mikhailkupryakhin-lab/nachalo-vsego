@@ -1,5 +1,5 @@
 (function(){
-var R={"karta": "karta.html", "grehi": "grehi.html", "hron": "hronologiya.html"};
+var R={"hron": "hronologiya.html", "karta": "karta.html", "syuzhety": "syuzhety.html", "grehi": "grehi.html"};
 var tg=window.Telegram&&Telegram.WebApp, inTg=!!(tg&&tg.initData);
 var home=!/\.html$/.test(location.pathname)||/index\.html$/.test(location.pathname);
 if(inTg){tg.ready();tg.expand();try{tg.setHeaderColor('#0b3d47');tg.setBackgroundColor('#0b3d47')}catch(e){}
